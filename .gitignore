@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+*.user
+backend/**/dev-emails/
+
+# Node
+node_modules/
+dist/
+
+# Editors / OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+.env
+.env.local

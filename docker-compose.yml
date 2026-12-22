@@ -1,0 +1,42 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: smarttime-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: smarttime
+    ports:
+      - "5433:5432"
+    volumes:
+      - smarttime-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smarttime"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    container_name: smarttime-api
+    build:
+      context: .
+      dockerfile: backend/SmartTime.Api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:10000
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=smarttime;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env}
+      FrontendUrl: http://localhost:5173
+      Seed__DemoData: "true"
+      Seed__DemoPassword: ${DEMO_PASSWORD:?Set DEMO_PASSWORD in .env}
+    ports:
+      - "10000:10000"
+
+volumes:
+  smarttime-db:
