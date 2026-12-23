@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SmartTime.Api.Models;
+using Microsoft.EntityFrameworkCore.Design;
 
 namespace SmartTime.Api.Data;
 
@@ -81,5 +82,26 @@ public class AppDbContext : DbContext
         m.Entity<TimesheetApproval>().HasOne(a => a.Manager).WithMany().HasForeignKey(a => a.ManagerId).OnDelete(DeleteBehavior.Restrict);
 
         m.Entity<Notification>().HasIndex(n => new { n.UserId, n.IsRead });
+    }
+}
+
+public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
+{
+    public AppDbContext CreateDbContext(string[] args)
+    {
+        var connectionString =
+            Environment.GetEnvironmentVariable("ConnectionStrings__Default");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:Default must be configured.");
+        }
+
+        var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
+
+        optionsBuilder.UseNpgsql(connectionString);
+
+        return new AppDbContext(optionsBuilder.Options);
     }
 }
