@@ -19,7 +19,9 @@ export async function api(path, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json' }
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
-  const API_URL = import.meta.env.VITE_API_BASE_URL || '';
+  const API_URL = (
+    import.meta.env.VITE_API_BASE_URL || ''
+  ).replace(/\/+$/, '');
 
 const res = await fetch(`${API_URL}/api${path}`, {
     method,
